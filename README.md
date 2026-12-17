@@ -1,39 +1,50 @@
-# 안녕하세요, 정재현입니다 👋
+# 안녕하세요, 정재현입니다
 
-**Backend Engineer @ NEXON (7년차 · 유닛 부리더)** — 여러 팀이 사용하는 사내 빌드·배포 자동화 플랫폼의 핵심 API 서버를 최다 기여자로 약 3년간 설계·개발·운영하고 있습니다.
+**Backend Engineer @ NEXON (총 경력 7년 3개월, 백엔드 5년 11개월, 유닛 부리더)**
 
-비동기 작업 큐의 동시성 제어와 정합성 보정, WebSocket 실시간 상태 동기화, 품질 게이트 기반 CI/CD, PAT/RBAC 인증 설계를 다뤄왔습니다. 최근에는 **LLM 에이전트를 프로덕션 수준으로 통합하는 일을 주도**하고 있습니다 — 민감정보 마스킹, 프롬프트 인젝션 방어, LLM 출력의 서버측 스키마 재검증, 토큰 비용 추적까지, "붙이는 AI"가 아니라 **운영되는 AI**를 만드는 데 관심이 있습니다.
+넥슨코리아 전사 66개 부서가 쓰는 게임 빌드, 배포, 테스트 자동화 플랫폼(TOVICE)의 핵심 API 서버(도메인 44개, 엔드포인트 169개, 모델 66개)를 최다 기여자(커밋 36.7%)로 설계하고 운영하고 있습니다.
 
-## 🔭 지금 하고 있는 것
+추측 대신 지표와 로그로 병목을 먼저 찾고 장애 훈련으로 깨질 지점을 미리 검증하는 방식으로 일합니다. 최근에는 AI 코딩 에이전트를 팀 개발 워크플로우에 정착시키고 출력 검증과 가드레일을 갖춘 프로덕션 LLM 기능을 운영에 올리는 일에 집중하고 있습니다.
 
-- 🤖 LLM 빌드 실패 분석 에이전트 운영 중 (v1.27.0, 2026.09 배포) — 에이전트는 로그가 있는 빌드 머신에서 로컬 실행하고, 모델 호출은 사내 AWS 계정의 Bedrock으로만, 서버에는 결과 JSON만 전송. 배포 후 6일간 실패 18건 중 17건 분석 완료 (건당 평균 $0.76, 125초)
-- 🔑 PAT 인증 오픈 API 운영 중 (v1.26.0, 2026.08 배포) — 웹 전용이던 빌드 실행을 Slack·IDE·외부 채널로 확장. 7주 만에 토큰 26개 발급, 모바일 앱이 인증 경로로 채택
-- ☕ Java/Spring 전이 학습: 3년간 운영한 작업 큐 도메인을 Spring Boot로 다시 구현하며 설계 감각을 검증 중 → [`job-orchestrator`](https://github.com/jeong-jaehyeon/job-orchestrator)
-- ✍️ 운영 경험 글쓰기: DB 기반 영속 큐(CAS + reconciliation), 폴링 vs 이벤트 push 트레이드오프
+## 주요 운영 성과
 
-## 🧰 Tech Stack
+- **프로덕션 LLM 빌드 실패 분석 (2026.09, v1 설계 주도, v2 공동 개발)**
+  - 데이터 경계 한계로 클라우드 v1을 폐기하고 빌드 머신 실행 v2 전환을 주도했습니다(사내 AWS Bedrock 호출, 서버는 검증된 결과 JSON만 수신).
+  - 결과 검증기(인용 로그 대조), 수정 재요청, 출처 인용 판정, 질문 라우터, pytest 137개를 주도 구현했습니다.
+  - 대용량 실패 로그(중앙값 4.4MB, 상위 10% 약 13만 줄)를 전건 자동 분석하며 요약 중앙값 149초, 운영팀 밖 열람률 81%, 건당 평균 0.51달러로 운영 중입니다.
+- **Kubernetes(k3s) 2노드 무중단 배포 전환과 장애 격리 (2026.10, 설계와 전환 주도)**
+  - 단일 EC2 Docker 레거시를 AWS 위 k3s 2노드, NLB, ElastiCache Redis(Multi-AZ), Kafka, IaC(Terraform)로 이중화해 무중단 배포로 전환했습니다.
+  - 장애 훈련과 시험 124개 항목으로 결함 41개 커밋을 수정했고 8시간 연속 부하 시험 168,241건(P99 0.27초)과 롤링 배포 52,000건 실패 0, 리더 인계 24초 안을 검증했습니다.
+- **조회 API 성능 최적화와 데이터 정합성**
+  - 부하 기준선과 지연 분해로 결과 목록 API P95를 450ms에서 212ms로, 빌드 생성 서버 처리를 약 2초에서 68ms로, 브랜치 대기 P50을 2.66초에서 1.06초로 단축했습니다.
+  - HTTP 폴링을 Socket.IO로 전환해 API 호출 약 95%를 줄였고 조건부 UPDATE 기반 DB 영속 큐에 60초 정합성 검사를 추가해 상태 고착 75건을 자동 복구했습니다.
+- **플랫폼 개방과 Kotlin(JVM) 플러그인 단독 개발**
+  - 웹 전용이던 플랫폼에 PAT 오픈 API와 경로 화이트리스트 권한(scope) 체계를 구축해 계열사 QA 앱 조회 권한을 요청 11일 만에 배포했습니다.
+  - Kotlin(JDK 17, JVM, Gradle)으로 IntelliJ Platform 플러그인을 단독 개발(본체 4,286줄, 테스트 202개)하고 외부 API 계약을 동결했습니다.
+- **AI Native 팀 체계와 운영 자동화**
+  - 유닛 전원 Claude Code 도입을 이끌고 멀티 에이전트 코드 리뷰 도구([`agora`](https://github.com/jeong-jaehyeon/agora))를 단독 제작해 팀 리뷰에 적용했습니다.
+  - 팀과 함께 5개 저장소에 `CLAUDE.md` 등 에이전트 문서 46개와 배포, DB 마이그레이션 스킬을 정착시켰습니다.
+  - 운영 RDS MariaDB 10.6에서 10.11 Blue/Green 무중단 업그레이드(전환 약 40초)와 서버 단위 테스트(vitest) 1,202개(본인 516개)를 구축했습니다.
 
-| 구분 | 스택 |
-|---|---|
-| **Main** | TypeScript · Node.js · Express · Socket.IO · Sequelize/MariaDB |
-| **AI/LLM** | AWS Bedrock AgentCore · Claude · Python(pytest) · 프롬프트 인젝션 방어 · 출력 스키마 검증 |
-| **DevOps** | GitLab CI/CD · Docker(DinD) · SonarQube 품질 게이트 · AWS(EC2·RDS·S3) · PM2 |
-| **Learning** | Kotlin(JVM) · Spring Boot 3 · JPA · Redis · Testcontainers |
+## Tech Stack
 
-## 📌 대표 프로젝트
+| 구분 | 기술 |
+| --- | --- |
+| **Backend** | TypeScript, Node.js, Express, Socket.IO, REST API 설계와 버저닝, 비동기 작업 큐 |
+| **RDBMS / NoSQL** | MariaDB(MySQL 계열 RDBMS), Sequelize ORM, 트랜잭션과 동시성(CAS, 행 잠금), Redis(ElastiCache), dbmate |
+| **AI / LLM** | Claude Code, AWS Bedrock, 출력 스키마 검증, 출처 인용 판정, 질문 라우터, 멀티 에이전트 리뷰, Python(pytest) |
+| **Infra / DevOps** | AWS(EC2, RDS, ElastiCache, NLB, S3, IAM, SSM, KMS, CloudWatch), Kubernetes(k3s), Docker, Kafka, Terraform, GitLab CI/CD, OpenSearch |
+| **JVM / Test / Web** | Kotlin(JDK 17, Gradle, IntelliJ Platform), Java(JUnit), Spring Boot 3(전이 학습), vitest, React 18 |
 
-- [`agora`](https://github.com/jeong-jaehyeon/agora) — 멀티 AI 코드 리뷰 오케스트레이터. Claude·Gemini·Copilot을 하나의 파이프라인에서 조율
-- [`llm-guardrails-demo`](https://github.com/jeong-jaehyeon/llm-guardrails-demo) — 프로덕션 LLM 통합의 4대 안전장치(마스킹·인젝션 방어·출력 재검증·비용 추적). API 키 없이도 실행되는 데모
-- [`job-orchestrator`](https://github.com/jeong-jaehyeon/job-orchestrator) — 분산 작업 오케스트레이터 (Spring Boot 3 · JPA 낙관적 락 · Redis 분산 락 · Testcontainers). **8스레드 동시 선점 경합을 실DB에서 검증**
-- [`socket-vs-ws`](https://github.com/jeong-jaehyeon/socket-vs-ws) — 순수 WebSocket vs Socket.IO, 같은 기능을 두 방식으로 구현·벤치마크·테스트한 비교 데모
-- [`redis-adapter-scaleout`](https://github.com/jeong-jaehyeon/redis-adapter-scaleout) — 멀티 인스턴스에서 브로드캐스트가 깨지는 이유와 Redis Adapter(Pub/Sub)로 복구하기
-- [`stock-server`](https://github.com/jeong-jaehyeon/stock-server) / [`stock-client`](https://github.com/jeong-jaehyeon/stock-client) — Express + Sequelize REST API & React 클라이언트
+## 대표 공개 프로젝트
 
-## 📫 Contact
+- [`agora`](https://github.com/jeong-jaehyeon/agora) — Claude, Gemini, Copilot 병렬 리뷰와 합의 오탐 재검증을 수행하는 멀티 에이전트 코드 리뷰 오케스트레이터
+- [`llm-guardrails-demo`](https://github.com/jeong-jaehyeon/llm-guardrails-demo) — 프로덕션 LLM 통합의 4대 안전장치(마스킹, 인젝션 방어, 출력 재검증, 비용 추적) 데모
+- [`job-orchestrator`](https://github.com/jeong-jaehyeon/job-orchestrator) — Spring Boot 3, JPA 낙관적 락, Redis 분산 락, Testcontainers로 8스레드 동시 선점 경합을 실DB에서 검증한 분산 작업 오케스트레이터
+- [`socket-vs-ws`](https://github.com/jeong-jaehyeon/socket-vs-ws) — 순수 WebSocket과 Socket.IO를 같은 기능으로 구현하고 벤치마크와 테스트로 비교한 데모
+- [`redis-adapter-scaleout`](https://github.com/jeong-jaehyeon/redis-adapter-scaleout) — 다중 인스턴스 환경에서 실시간 브로드캐스트가 깨지는 이유와 Redis Adapter(Pub/Sub) 기반 복구 데모
+- [`stock-server`](https://github.com/jeong-jaehyeon/stock-server) / [`stock-client`](https://github.com/jeong-jaehyeon/stock-client) — Express, Sequelize REST API와 React 클라이언트
+
+## Contact
 
 [![Email](https://img.shields.io/badge/wolgus104@naver.com-03C75A?style=flat-square&logo=naver&logoColor=white)](mailto:wolgus104@naver.com)
-
-<!--
-추가 예정:
-- 기술 블로그 링크 (첫 포스팅 후)
--->
